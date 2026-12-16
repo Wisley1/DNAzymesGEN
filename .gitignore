@@ -5,6 +5,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
 
 # macOS metadata
 __MACOSX/
@@ -30,6 +31,7 @@ screening_pipeline/scripts.zip
 # Smoke-test artifacts (not part of published results)
 checkpoints/eds_smoke_test/
 checkpoints/smoke_ft/
+generated/inference/
 
 # IDE
 .idea/
