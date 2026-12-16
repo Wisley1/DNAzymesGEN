@@ -31,6 +31,7 @@ screening_pipeline/scripts.zip
 # Smoke-test artifacts (not part of published results)
 checkpoints/eds_smoke_test/
 checkpoints/smoke_ft/
+generated/inference/
 
 # IDE
 .idea/

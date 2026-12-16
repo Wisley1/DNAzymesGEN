@@ -204,6 +204,55 @@ cd screening_pipeline/classifier_new_version
 python run_model.py --input /path/to/sequences.csv
 ```
 
+### Inference campaign
+
+One campaign selects a published checkpoint, samples sequences, scores them, and keeps the first Levenshtein quartile against SequenceCraft. It stops there. Dot-bracket strings in the paper come from AlphaFold 3 apo models, and that step is outside the service.
+
+The default pool is 5 000 sequences with length `20 <= L < 100` and no MFE filter. `n` cannot exceed 5 000.
+
+```bash
+pip install -r requirements-inference.txt
+```
+
+Checkpoints must already be on disk (`git lfs pull`). The first scoring call downloads `zhihan1996/DNABERT-2-117M`.
+
+CLI:
+
+```bash
+python -m inference.cli run \
+  --checkpoint eds_ft \
+  --n 5000 \
+  --seed 1 \
+  --output-dir generated/inference/eds_ft
+```
+
+Checkpoint names: `eds`, `mfe`, `eds_ft`, `mfe_ft`, `sequence_craft`.
+
+HTTP, on the same machine:
+
+```bash
+python -m inference.cli serve --host 127.0.0.1 --port 8000
+```
+
+```bash
+curl -sS http://127.0.0.1:8000/health
+
+curl -sS -X POST http://127.0.0.1:8000/v1/campaigns \
+  -H 'Content-Type: application/json' \
+  -d '{"checkpoint":"eds_ft","n":5000,"seed":1}'
+
+curl -sS http://127.0.0.1:8000/v1/campaigns/<id>
+```
+
+The server accepts one running campaign and two waiting ones. A further post returns 429. There is no public URL: a reviewer clones the repo and calls localhost.
+
+Load test against a running server:
+
+```bash
+python -m inference.loadtest --mode health --requests 200 --concurrency 8
+python -m inference.loadtest --mode campaign --checkpoint eds_ft --n 8 --requests 5 --concurrency 1
+```
+
 ---
 
 ## Key scripts
@@ -221,6 +270,7 @@ python run_model.py --input /path/to/sequences.csv
 | `scripts/evaluation/run_evaluation.sh` | JSD checkpoint evaluation |
 | `scripts/analysis/compute_mfe_nofilter_comparison.py` | Post-hoc MFE comparison |
 | `screening_pipeline/run_screening.py` | Screening pipeline driver |
+| `inference/cli.py` | Inference campaign CLI and HTTP server |
 
 ---
 
